@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d1519">
+  <title>Studio Video Lokal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237ce5cf'/%3E%3Cpath d='m12 9 11 7-11 7Z' fill='%230d1519'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke ruang kerja</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Daftar proyek">
+      <a class="brand" href="/" aria-label="Studio Video Lokal, beranda">
+        <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 7h16v18H8z"/><path d="m14 12 7 4-7 4z"/><path d="M4 10v12M28 10v12"/></svg></span>
+        <span>STUDIO VIDEO<strong>LOKAL<span class="brand-dot">.</span></strong></span>
+      </a>
+      <div class="workspace-label"><span>RUANG KERJA PRIBADI</span><span class="tiny-badge">03</span></div>
+      <button class="button primary wide" id="newProjectButton"><span aria-hidden="true">＋</span> Buat proyek</button>
+      <button class="button quiet wide" id="demoButton"><span aria-hidden="true">▷</span> Coba proyek contoh</button>
+      <div class="project-heading"><h2>Proyekmu</h2><span id="projectCount">0</span></div>
+      <nav id="projectList" class="project-list" aria-label="Pilih proyek"><p class="muted small sidebar-empty">Memuat proyek…</p></nav>
+      <div class="sidebar-bottom">
+        <div class="local-tag"><span class="status-dot" aria-hidden="true"></span> Lokal · tanpa API berbayar</div>
+        <p>Aset dan hasil kerja disimpan di komputer yang menjalankan studio ini.</p>
+      </div>
+    </aside>
+
+    <main id="main" class="main-area">
+      <header class="topbar">
+        <div><span class="eyebrow">RUANG KERJA VIDEO</span><span class="topbar-divider" aria-hidden="true">/</span><span id="breadcrumb">Mulai proyek pertamamu</span></div>
+        <span class="connection-pill" id="connectionStatus"><span class="status-dot" aria-hidden="true"></span><span>Memeriksa koneksi</span></span>
+      </header>
+      <section class="hero">
+        <div><p class="eyebrow accent">VIDEO DARI KOMPUTERMU</p><h1 id="pageHeading">Ceritamu bergerak,<br><span>kini bersuara.</span></h1><p class="hero-description">Buat klip dengan WanGP, tambahkan narasi bahasa Indonesia, lalu gabungkan menjadi video 10–30 detik.</p></div>
+        <div class="hero-number" aria-hidden="true">03<span>VIDEO & NARASI</span></div>
+      </section>
+      <div class="stage-banner" role="note"><span class="stage-icon" aria-hidden="true">i</span><p><strong>Tahap 3: klip, narasi, dan video lengkap.</strong> Visual diproses oleh WanGP; narasi memakai suara Windows bahasa Indonesia yang terpasang di laptop. Semuanya dijalankan lokal.</p></div>
+      <div id="fatalError" class="message error-message" role="alert" hidden></div>
+
+      <section id="emptyState" class="empty-state">
+        <div class="empty-art" aria-hidden="true"><span class="art-frame back"></span><span class="art-frame front"><svg viewBox="0 0 64 64"><path d="m26 20 20 12-20 12z"/></svg></span><span class="art-spark">＋</span></div>
+        <p class="eyebrow accent">MULAI DARI SINI</p>
+        <h2>Video pertama, langkah sederhana.</h2>
+        <p>Pilih proyek AI untuk membuat klip dari prompt, atau susun video dari asetmu sendiri.</p>
+        <div class="button-row centered"><button class="button primary" id="emptyNewButton">Buat proyek</button><button class="button secondary" id="emptyDemoButton">Coba proyek contoh</button></div>
+        <div class="empty-steps"><span><b>01</b> Tulis prompt</span><span><b>02</b> Generate klip</span><span><b>03</b> Unduh MP4</span></div>
+      </section>
+
+      <section id="projectWorkspace" class="workspace-grid" hidden>
+        <div class="editor-column">
+          <section class="panel" aria-labelledby="briefHeading">
+            <div class="panel-heading"><div><span class="section-number">01</span><h2 id="briefHeading">Brief & format</h2></div><span class="save-state" id="saveState" role="status">Tersimpan</span></div>
+            <div class="panel-content">
+              <label for="projectTitle">Nama proyek</label><input id="projectTitle" maxlength="120" placeholder="Misalnya: Perjalanan di tambang">
+              <label for="projectPrompt">Prompt / brief</label><textarea id="projectPrompt" rows="4" maxlength="6000" placeholder="Ceritakan video yang ingin kamu buat: suasana, visual, urutan, dan pesan utamanya."></textarea>
+              <p id="briefNote" class="field-note">Brief menjadi catatan proyek. Visual berasal dari aset yang kamu masukkan.</p>
+              <div id="generationPanel" class="generation-panel" hidden>
+                <div class="generation-heading"><strong>Wan2.1 Text2video 1.3B</strong><span class="tiny-badge">LOKAL</span></div>
+                <div class="two-fields generation-options"><div><label for="generationFrames">Panjang setiap klip</label><select id="generationFrames"><option value="17">1,06 detik · uji ringan</option><option value="49">3,06 detik · awal yang disarankan</option><option value="81">5,06 detik · lebih berat</option></select></div><div><label for="generationSteps">Langkah generasi</label><select id="generationSteps"><option value="10">10 · uji cepat</option><option value="20">20 · seimbang</option><option value="30">30 · proses lebih lama</option></select></div></div>
+                <p id="presetSummary" class="preset-summary">832 × 480 · 16 fps</p>
+                <p id="generationStatus" class="field-note" role="status">Memeriksa sambungan WanGP…</p>
+                <button id="generateButton" class="button secondary wide" type="button"><span aria-hidden="true">▷</span> Buat klip uji</button>
+                <p class="field-note">Membuat satu klip dari prompt utama. Klip yang lebih panjang dan langkah lebih banyak memerlukan waktu serta memori lebih besar.</p>
+                <div class="production-section">
+                  <label for="targetDuration">Target video lengkap</label><div class="input-suffix"><input id="targetDuration" type="number" min="10" max="30" step="1" value="10"><span>detik</span></div>
+                  <details class="scene-details"><summary>Atur prompt per adegan (opsional)</summary><label for="scenePrompts">Daftar adegan</label><textarea id="scenePrompts" rows="5" maxlength="16000" placeholder="A wide view of a mining haul road in daylight.&#10;&#10;A yellow haul truck drives along the road, seen from the side."></textarea><p class="field-note">Pisahkan setiap adegan dengan satu baris kosong, maksimal 10 adegan. Jika kosong, semua klip memakai prompt utama. Jika jumlah klip lebih banyak, daftar adegan dipakai kembali berurutan.</p></details>
+                  <p id="productionPlan" class="production-plan" role="status"></p>
+                  <button id="produceButton" class="button primary wide" type="button"><span aria-hidden="true">▷</span> Buat video lengkap</button>
+                  <p class="field-note">Menghasilkan klip yang diperlukan, memasukkan narasi bila diaktifkan, lalu mengekspor MP4. Klip yang sudah selesai dan masih cocok dapat dipakai kembali saat melanjutkan proses.</p>
+                </div>
+              </div>
+              <details id="assemblySettings" class="assembly-settings" open>
+                <summary>Pengaturan susunan & ekspor tambahan</summary>
+                <div class="format-row"><div><label for="projectAspect">Format susunan</label><select id="projectAspect"><option value="16:9">16:9 · Horizontal</option><option value="9:16">9:16 · Vertikal</option></select></div><div><label for="projectDuration">Durasi susunan</label><div class="input-suffix"><input id="projectDuration" type="number" min="0.5" max="30" step="any" value="12"><span>detik</span></div></div><button class="button small-button secondary redistribute" id="distributeButton" title="Bagikan target durasi secara rata ke semua shot">Bagi rata</button></div>
+                <p id="assemblyNote" class="field-note">Atur durasi setiap shot, lalu ekspor susunannya.</p>
+              </details>
+              <div class="brief-footer"><span id="renderSettings" class="field-note">Ekspor susunan · 540p · 24 fps</span><button class="button secondary small-button" id="saveButton">Simpan perubahan</button></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="voiceHeading">
+            <div class="panel-heading"><div><span class="section-number">02</span><h2 id="voiceHeading">Narasi bahasa Indonesia</h2></div><span class="tiny-badge">SUARA WINDOWS</span></div>
+            <div class="panel-content">
+              <label class="check-label" for="voiceEnabled"><input id="voiceEnabled" type="checkbox"><span>Sertakan narasi saat membuat video lengkap</span></label>
+              <label for="narrationText">Naskah yang dibacakan</label><textarea id="narrationText" rows="4" maxlength="1200" placeholder="Jalan angkut yang terawat membantu kelancaran operasi tambang. Setiap perjalanan dimulai dari jalur yang siap digunakan."></textarea>
+              <p class="field-note">Tulis kalimat yang ingin didengar penonton. Naskah diisi terpisah dari prompt visual; video lengkap mendukung narasi hingga 30 detik.</p>
+              <label for="voiceSelect">Suara</label><select id="voiceSelect"><option value="">Otomatis · suara Indonesia yang terpasang</option></select>
+              <p id="voiceStatus" class="field-note" role="status">Memeriksa suara Windows…</p>
+              <div id="voiceSetupHint" class="voice-setup-hint" hidden>Jika belum tersedia, jalankan <strong>BUKA_PENGATURAN_SUARA.bat</strong> dari folder aplikasi. Di pengaturan Windows, tambahkan suara <strong>Bahasa Indonesia</strong>, lalu periksa ulang kesiapan perangkat. Unduhan paket suara hanya diperlukan saat pemasangan awal.</div>
+              <button id="voiceButton" class="button secondary wide voice-button" type="button"><span aria-hidden="true">♫</span> Buat voiceover</button>
+              <p class="field-note">Suara Windows biasa berjalan lokal tanpa model GPU tambahan. Tombol ini membuat audio untuk didengarkan atau dipakai dalam susunan.</p>
+              <div id="voiceResult" class="voice-result" hidden><audio id="voicePlayer" controls preload="metadata"></audio><div class="voice-result-footer"><span id="voiceResultInfo"></span><a id="downloadVoice" class="text-link" download>Unduh narasi WAV</a></div></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="assetsHeading">
+            <div class="panel-heading"><div><span class="section-number">03</span><h2 id="assetsHeading">Aset visual & audio</h2></div><span class="count-label" id="assetCount">0 aset</span></div>
+            <div class="panel-content">
+              <input id="fileInput" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.mp4,.mov,.mkv,.webm,.wav,.mp3,.m4a,.aac,.flac,.ogg" hidden>
+              <button id="dropZone" class="drop-zone" type="button"><span class="upload-mark" aria-hidden="true">↥</span><strong>Tarik file ke sini, atau pilih file</strong><span>Gambar, video, dan narasi/audio</span></button>
+              <div class="upload-status" id="uploadStatus" role="status" hidden></div>
+              <div id="assetGallery" class="asset-gallery"></div>
+              <p id="assetEmptyHint" class="field-note asset-empty-hint">Belum ada aset. Masukkan visual untuk setiap shot.</p>
+              <div class="audio-section"><label for="audioSelect">Track narasi / audio</label><select id="audioSelect"><option value="">Tanpa audio</option></select><p class="field-note">Pilih narasi yang dibuat Studio atau unggah audio untuk ekspor susunan. Audio asli klip tidak disertakan saat menyusun ulang.</p></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="shotsHeading">
+            <div class="panel-heading"><div><span class="section-number">04</span><h2 id="shotsHeading">Susunan shot</h2></div><span class="count-label" id="shotTotal">0 detik</span></div>
+            <div class="panel-content shot-content"><p id="shotNote" class="field-note shot-note">Pilih visual, durasi, dan teks yang akan tampil pada setiap bagian video.</p><div id="shotList" class="shot-list"></div></div>
+          </section>
+        </div>
+
+        <aside class="preview-column" aria-label="Pratinjau dan ekspor">
+          <section class="panel preview-panel">
+            <div class="panel-heading"><div><span class="section-number">05</span><h2>Pratinjau & ekspor</h2></div><span class="tiny-badge">MP4</span></div>
+            <div id="previewScreen" class="preview-screen"><video id="resultVideo" controls playsinline preload="metadata" hidden></video><div id="previewPlaceholder" class="preview-placeholder"><span class="play-outline" aria-hidden="true">▷</span><strong>Hasil videomu ada di sini</strong><p id="previewHint">Generate klip atau ekspor susunan aset.</p></div></div>
+            <div class="preview-info"><span id="previewFormat">16:9</span><span id="previewDuration">12 detik</span><span id="previewFps">24 fps</span></div>
+            <div class="panel-content">
+              <p id="previewKind" class="preview-kind" hidden></p>
+              <p class="render-readiness" id="renderReadiness">Lengkapi visual setiap shot untuk mulai.</p>
+              <button class="button secondary wide render-button" id="renderButton"><span aria-hidden="true">▷</span> Ekspor susunan</button>
+              <div id="jobPanel" class="job-panel" hidden>
+                <div class="progress-heading"><strong id="jobStage">Menyiapkan</strong><span id="jobPercent">0%</span></div><progress id="jobProgress" max="100" value="0" aria-label="Progres proses video"></progress><p id="jobMessage" class="field-note" role="status"></p><button id="cancelButton" class="button quiet small-button">Hentikan proses</button>
+                <details id="jobLogDetails" class="job-log-details" hidden><summary>Lihat catatan proses</summary><pre id="jobLog" class="job-log" tabindex="0" aria-label="Catatan proses WanGP"></pre></details>
+                <a id="downloadJobLog" class="text-link" download hidden>Unduh log proses</a>
+              </div>
+              <div id="jobWarnings" class="message warning-message" hidden></div>
+              <div id="renderError" class="message error-message" role="alert" hidden></div>
+              <div id="resultActions" class="result-actions" hidden><a id="downloadVideo" class="button secondary wide" download>Unduh MP4 <span aria-hidden="true">↓</span></a><a id="downloadSubtitles" class="text-link" download hidden>Unduh subtitle SRT</a><p class="field-note" id="outputNote">Tinjau video dan audio sebelum digunakan.</p></div>
+            </div>
+          </section>
+          <section class="panel readiness-panel"><div class="panel-heading"><div><span class="health-symbol" aria-hidden="true">◎</span><h2>Kesiapan perangkat</h2></div><button class="icon-button" id="refreshHealthButton" title="Periksa ulang perangkat" aria-label="Periksa ulang perangkat">↻</button></div><div class="panel-content"><ul id="healthChecks" class="health-checks"><li class="muted small">Memeriksa…</li></ul><a href="/api/diagnostics" id="diagnosticsLink" class="text-link" download="cek_laptop.json">Unduh laporan pemeriksaan ↗</a><p class="field-note">Jalankan satu proses WanGP saja. Jika halaman WanGP masih berjalan, hentikan melalui Ctrl+C di terminalnya sebelum generate dari Studio.</p></div></section>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>Studio Video Lokal · 0.3.0</span><span>Proyek tersimpan · proses di komputermu</span></footer>
+    </main>
+  </div>
+
+  <dialog id="createDialog" class="create-dialog" aria-labelledby="createHeading">
+    <form id="createForm">
+      <div class="dialog-heading"><div><p class="eyebrow accent">CERITA BARU</p><h2 id="createHeading">Buat proyek video</h2></div><button type="button" id="closeDialogButton" class="icon-button" aria-label="Tutup dialog">×</button></div>
+      <label for="newMode">Cara membuat video</label><select id="newMode" name="mode"><option value="ai">AI · generate klip dari prompt</option><option value="assembly">Susun aset · gambar, video & audio</option></select>
+      <p id="newModeNote" class="field-note">Buat klip atau video 10–30 detik memakai WanGP yang terpasang di laptopmu.</p>
+      <label for="newTitle">Nama proyek</label><input id="newTitle" name="title" maxlength="120" required placeholder="Video pertamaku" autocomplete="off">
+      <label for="newPrompt">Prompt / brief</label><textarea id="newPrompt" name="prompt" rows="4" maxlength="6000" placeholder="A yellow mining truck slowly drives along a dry dirt road. Static camera, natural daylight, one continuous shot."></textarea>
+      <div id="newPresetNote" class="preset-note">Awal proyek: Wan2.1 1.3B · klip 3,06 detik · 20 langkah<br>Target video lengkap 10 detik. Narasi dapat diaktifkan setelah proyek dibuat.</div>
+      <div id="newFormatFields" class="two-fields"><div><label for="newAspect">Format</label><select id="newAspect" name="aspect"><option value="16:9">16:9 · Horizontal</option><option value="9:16">9:16 · Vertikal</option></select></div><div><label for="newDuration">Durasi (detik)</label><input id="newDuration" name="duration" type="number" min="3" max="30" step="1" value="12" required></div></div>
+      <div id="createError" class="message error-message" role="alert" hidden></div><div class="dialog-footer"><button type="button" class="button quiet" id="cancelDialogButton">Batal</button><button type="submit" class="button primary" id="createSubmitButton">Buat proyek <span aria-hidden="true">↗</span></button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <template id="projectItemTemplate"><button type="button" class="project-item"><span class="project-icon" aria-hidden="true">▤</span><span class="project-item-content"><strong></strong><small></small></span><span class="project-selected-dot" aria-hidden="true"></span></button></template>
+  <template id="assetTemplate"><div class="asset-card"><div class="asset-thumb"></div><div class="asset-card-info"><strong></strong><span></span></div></div></template>
+  <template id="shotTemplate"><article class="shot-card"><div class="shot-card-heading"><span class="shot-index"></span><span class="shot-timecode"></span></div><div class="shot-main"><div class="shot-thumbnail"><span aria-hidden="true">＋</span></div><div class="shot-fields"><label class="visual-label">Visual</label><select class="shot-asset"><option value="">Pilih visual…</option></select><label class="duration-label">Durasi (detik)</label><input class="shot-duration" type="number" min="0.5" max="30" step="any"></div></div><label class="caption-label">Teks pada video / subtitle</label><textarea class="shot-caption" rows="2" maxlength="400" placeholder="Kosongkan jika shot ini tidak memerlukan teks."></textarea></article></template>
+</body>
+</html>
